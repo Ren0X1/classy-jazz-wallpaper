@@ -1,0 +1,14 @@
+{
+  "AppVersion": "2.0.6.0",
+  "Title": "MIDNIGHT",
+  "Thumbnail": "",
+  "Preview": "",
+  "Desc": "Fondo animado estilo bar de jazz con reloj analogico, clima, calendario, agenda y cancion actual del sistema.",
+  "Author": "RNX",
+  "License": "",
+  "Type": 1,
+  "FileName": "fondo.html",
+  "Contact": "",
+  "Arguments": "--system-nowplaying",
+  "IsAbsolutePath": false
+}
