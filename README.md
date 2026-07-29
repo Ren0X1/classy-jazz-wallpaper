@@ -1,91 +1,96 @@
-# 🎷 Classy Jazz Wallpaper
+🎷 Classy Jazz Wallpaper
 
-A clean, elegant and lightweight **HTML wallpaper** inspired by a classy jazz atmosphere.
+An elegant, lightweight HTML wallpaper inspired by a classy jazz atmosphere, created for Lively Wallpaper.
 
-Designed primarily for **Wallpaper Engine** at **2560×1440 (1440p)**, but it can easily be adapted to other resolutions.
+Designed primarily for 2560×1440 (1440p) displays, while remaining easy to adapt to other resolutions.
 
-## ✨ Features
+✨ Features
 
-* 🎹 Elegant jazz-inspired design
-* 💡 Lightweight and optimized
-* 🎞️ Smooth animations
-* 🎨 Fully customizable
-* ⚡ HTML/CSS/JavaScript based
-* 🖥️ Optimized for **2560×1440**
+* 🎷 Classy jazz-inspired aesthetic
+* 🌌 Smooth and lightweight animations
+* ⚡ Built with HTML, CSS and JavaScript
+* 🎨 Easy to customize
+* 🖥️ Optimized for 2560×1440
+* 🆓 Fully open source
 
----
+⸻
 
-# ⚙️ Wallpaper Engine Configuration
+🚀 Installation
 
-For the best experience, use these settings:
+Option 1 – Clone the repository
 
-| Setting                              | Recommended |
-| ------------------------------------ | ----------- |
-| Resolution                           | 2560×1440   |
-| FPS                                  | 60          |
-| Hardware Acceleration                | Enabled     |
-| Audio Responsive                     | Optional    |
-| Pause when fullscreen app is running | Enabled     |
-| Pause when on battery                | Recommended |
-
----
-
-# 📦 Installation
-
-Clone the repository:
-
-```bash
 git clone https://github.com/Ren0X1/classy-jazz-wallpaper.git
-```
 
-Or simply download the latest release from the **Releases** section.
+Option 2 – Download
 
-Then import the folder into Wallpaper Engine as a local HTML wallpaper.
+Download the latest release from the Releases section and extract the ZIP anywhere on your computer.
 
----
+⸻
 
-# 🛠️ Customization
+🖥️ Using with Lively Wallpaper
 
-Feel free to modify:
+1. Open Lively Wallpaper.
+2. Click Add Wallpaper.
+3. Select the project folder or the index.html file.
+4. Enjoy!
+
+⸻
+
+⚙️ Recommended Configuration
+
+* 🖥️ Resolution: 2560×1440 (1440p)
+* 🔄 Refresh Rate: 60 FPS or higher
+* ⚡ Hardware Acceleration: Enabled
+* 🧩 Lively Wallpaper: Latest version recommended
+
+Although optimized for 1440p, you can modify the HTML and CSS to fit any screen resolution.
+
+⸻
+
+🎨 Customization
+
+Everything is easy to modify.
+
+You can customize:
 
 * 🎨 Colors
-* 🌈 Background effects
+* 🌌 Background effects
 * ✨ Animations
-* 🎵 Music
-* 📷 Images
-* 🖋️ Typography
-* ⚡ JavaScript logic
+* 🎵 Audio
+* 🖼️ Images
+* 🖋️ Fonts
+* ⚙️ JavaScript behavior
 
-Everything has been kept as simple as possible so anyone can customize it.
+Feel free to make it your own.
 
----
+⸻
 
-# 🤝 Contributions
+🤝 Contributions
 
 Contributions are always welcome!
 
-Feel free to:
+If you’d like to improve this wallpaper, feel free to:
 
 * 🍴 Fork this repository
-* 💡 Suggest improvements
+* 💡 Suggest new features
 * 🐛 Report bugs
-* 🚀 Open a Pull Request
-* ⭐ Star the project if you like it
+* 🚀 Submit Pull Requests
+* ⭐ Star the project if you enjoy it
 
-No idea is too small.
+Whether it’s a visual improvement, a performance optimization, or a completely new feature, every contribution is appreciated.
 
----
+⸻
 
-# 📜 License
+📄 License
 
 This project is open source.
 
-Feel free to use it, modify it and build upon it.
+You’re free to use it, modify it, and share your own versions.
 
----
+⸻
 
-## ❤️ Thanks
+❤️ Thank You
 
-If you enjoy this wallpaper, consider leaving a ⭐ on GitHub.
+If you enjoy this project, consider giving it a ⭐ on GitHub.
 
-Happy coding! 🎷
+Have fun customizing it! 🎷
