@@ -21,9 +21,20 @@
   }
 
   html,body{
-    width:2560px;height:1440px;overflow:hidden;
+    width:100%;height:100%;overflow:hidden;
     background:#080603;
     font-family:'Playfair',serif;color:var(--ink);
+  }
+
+  /* Escenario 2560x1440 que se escala para llenar cualquier resolucion.
+     El video, la vignette y el scrim van a pantalla completa por su cuenta;
+     todo lo demas (reloj, textos, paneles) vive dentro de #stage y escala. */
+  #stage{
+    position:fixed;left:50%;top:50%;
+    width:2560px;height:1440px;
+    transform:translate(-50%,-50%) scale(1);
+    transform-origin:center center;
+    z-index:3;pointer-events:none;
   }
 
   #bg-video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;}
@@ -176,6 +187,9 @@
 
   <video id="bg-video" src="videoplayback.webm" autoplay loop muted playsinline></video>
   <div id="vignette"></div>
+  <div id="right-scrim"></div>
+
+  <div id="stage">
   <div id="clock-halo"></div>
 
   <div id="venue">
@@ -220,7 +234,6 @@
     <div class="sub" id="cd-sub"></div>
   </div>
 
-  <div id="right-scrim"></div>
   <div id="right-panel">
     <div id="nowplaying">
       <div class="corner-label" id="np-label">SONANDO</div>
@@ -252,9 +265,12 @@
     </div>
   </div>
 
+  </div><!-- /#stage -->
+
   <script src="config.js"></script>
   <script>
     const CFG = window.WALLPAPER_CONFIG || {};
+    window._venueText = (CFG.venueName && CFG.venueName!=='auto') ? CFG.venueName : 'MIDNIGHT';
     const pad = n => n.toString().padStart(2,'0');
 
     // ---------- Idiomas ----------
@@ -292,13 +308,14 @@
           80:'Showers',81:'Showers',82:'Heavy showers',95:'Thunderstorm',96:'Storm with hail',99:'Severe storm'}
       }
     };
-    const L = I18N[CFG.language] || I18N.es;
+    let L = I18N[CFG.language] || I18N.es;
+    let SUN = null;   // {sr:Date, ss:Date} salida/puesta de sol de hoy
 
     // ---------- Hora en la zona horaria configurada ----------
-    const TZ = CFG.timezone || undefined;
     function nowTZ(){
       let base;
-      try { base = new Date(new Date().toLocaleString('en-US', {timeZone: TZ})); }
+      const tz = CFG.timezone || undefined;
+      try { base = new Date(new Date().toLocaleString('en-US', {timeZone: tz})); }
       catch(e){ base = new Date(); }
       // ms son independientes de la zona horaria -> segundero suave
       base.setMilliseconds(new Date().getMilliseconds());
@@ -373,11 +390,19 @@
       document.getElementById('weather-place').textContent=cfg.place||'';
       const unit=(cfg.unit==='fahrenheit')?'fahrenheit':'celsius';
       const sym=(unit==='fahrenheit')?'°F':'°';
-      const url=`https://api.open-meteo.com/v1/forecast?latitude=${cfg.latitude}&longitude=${cfg.longitude}&current=temperature_2m,weather_code&temperature_unit=${unit}`;
+      const tz = encodeURIComponent(CFG.timezone || 'auto');
+      const url=`https://api.open-meteo.com/v1/forecast?latitude=${cfg.latitude}&longitude=${cfg.longitude}&current=temperature_2m,weather_code&daily=sunrise,sunset&timezone=${tz}&temperature_unit=${unit}`;
       fetch(url).then(r=>r.json()).then(d=>{
-        if(!d.current)return;
-        document.getElementById('weather-temp').textContent=`${Math.round(d.current.temperature_2m)}${sym}`;
-        document.getElementById('weather-desc').textContent=L.weather[d.current.weather_code]||'';
+        if(d.current){
+          document.getElementById('weather-temp').textContent=`${Math.round(d.current.temperature_2m)}${sym}`;
+          document.getElementById('weather-desc').textContent=L.weather[d.current.weather_code]||'';
+        }
+        if(d.daily && d.daily.sunrise && d.daily.sunset){
+          // "AAAA-MM-DDTHH:MM" sin zona -> se interpreta como hora local del navegador,
+          // igual que nowTZ(), asi que la comparacion relativa es correcta.
+          SUN={ sr:new Date(d.daily.sunrise[0]), ss:new Date(d.daily.sunset[0]) };
+          pickVenue();   // recalcular el rotulo con el sol real
+        }
       }).catch(()=>{});
     }
 
@@ -451,7 +476,7 @@
       document.getElementById('cal-title').textContent=`${L.months[month]} ${year}`;
       const grid=document.getElementById('cal-grid'); grid.innerHTML='';
       const ws=L.weekStart; // 0 domingo, 1 lunes
-      // cabeceras (el array dow ya empieza por el primer dia de la semana)
+      // cabeceras
       for(let i=0;i<7;i++){
         const d=document.createElement('div'); d.className='h';
         d.textContent=L.dow[i]; grid.appendChild(d);
@@ -504,29 +529,107 @@
     }
 
     // ---------- Rotulo dinamico segun el momento del dia ----------
+    // Fase del dia segun el sol real (devuelve indice 0-5 que casa con
+    // el orden de los tramos: MEDIANOCHE, AMANECER, MEDIODIA, TARDE, ATARDECER, NOCHE)
+    function faseSolar(now, sr, ss){
+      const t=now.getTime();
+      const dayLen=ss.getTime()-sr.getTime();
+      const dawn = sr.getTime()-40*60000;      // 40 min antes del amanecer
+      const midday = sr.getTime()+dayLen*0.32;
+      const afternoon = sr.getTime()+dayLen*0.60;
+      const dusk = ss.getTime()-40*60000;       // 40 min antes de la puesta
+      const night = ss.getTime()+60*60000;      // 60 min despues de la puesta
+      if(t<dawn) return 0;        // MEDIANOCHE / madrugada
+      if(t<midday) return 1;      // AMANECER
+      if(t<afternoon) return 2;   // MEDIODIA
+      if(t<dusk) return 3;        // TARDE
+      if(t<night) return 4;       // ATARDECER
+      return 5;                    // NOCHE
+    }
+
     function pickVenue(){
       const box=document.getElementById('venue');
       const raw=(CFG.venueName===undefined)?'auto':CFG.venueName;
       if(raw===''){ box.style.display='none'; return; }
       box.style.display='';
       if(raw!=='auto'){ document.getElementById('venue-name').textContent=raw; return; }
-      const h=nowTZ().getHours();
+
+      // tramos (personalizados o por defecto)
       let periods;
       if(CFG.venuePeriods && CFG.venuePeriods.length){
         periods=CFG.venuePeriods.map(p=>({from:p.from,label:(p[CFG.language]||p.es||p.en||'')}));
       } else { periods=L.periods; }
       periods=periods.slice().sort((a,b)=>a.from-b.from);
-      let chosen=periods[periods.length-1];   // por defecto el ultimo (madrugada envuelve)
+
+      // modo SOLAR real: si esta activado y tenemos salida/puesta de sol
+      if(CFG.venueSolar!==false && SUN && SUN.sr && SUN.ss && periods.length>=6){
+        const idx=faseSolar(nowTZ(), SUN.sr, SUN.ss);
+        document.getElementById('venue-name').textContent=periods[idx].label;
+        return;
+      }
+
+      // modo por horas fijas (fallback)
+      const h=nowTZ().getHours();
+      let chosen=periods[periods.length-1];
       for(const p of periods){ if(h>=p.from) chosen=p; }
       document.getElementById('venue-name').textContent=chosen.label;
     }
 
     // ---------- Aplicar textos i18n / config ----------
+    function refrescarEtiquetas(){
+      document.getElementById('uptime-label').textContent=L.session;
+      document.getElementById('reminder-label').textContent=L.remember;
+      document.getElementById('np-label').textContent=L.nowplaying;
+      document.getElementById('agenda-label').textContent=L.agenda;
+    }
+    // Re-renderiza todo lo que depende de idioma/zona/config (para el panel de Lively)
+    function refrescarTodo(){
+      refrescarEtiquetas();
+      pickVenue(); actualizarFecha(); actualizarCountdown();
+      renderCalendario(); renderAgenda();
+      if(CFG.weather&&CFG.weather.enabled){ actualizarClima(); }
+      else { document.getElementById('weather').style.display='none'; }
+      if(CFG.nowPlaying&&CFG.nowPlaying.enabled){ iniciarNowPlayingDeco(); }
+      else { document.getElementById('nowplaying').style.display='none'; }
+    }
+
     pickVenue(); setInterval(pickVenue, 60*1000);
-    document.getElementById('uptime-label').textContent=L.session;
-    document.getElementById('reminder-label').textContent=L.remember;
-    document.getElementById('np-label').textContent=L.nowplaying;
-    document.getElementById('agenda-label').textContent=L.agenda;
+    refrescarEtiquetas();
+
+    // ---------- Panel de ajustes nativo de Lively ----------
+    // Lively llama a esto cuando cambias una opcion en su panel "personalizar".
+    window.livelyPropertyListener = function(name, val){
+      const C = window.WALLPAPER_CONFIG; if(!C) return;
+      try{
+        switch(name){
+          case 'language': C.language = (val===1?'en':'es'); L = I18N[C.language]||I18N.es; refrescarTodo(); break;
+          case 'timezone': if(val) C.timezone = val; refrescarTodo(); break;
+          case 'venueAuto': C.venueName = val ? 'auto' : (window._venueText||''); pickVenue(); break;
+          case 'venueText':
+            window._venueText = val;
+            if(C.venueName!=='auto') C.venueName = val;   // si no esta en auto, aplica el texto
+            pickVenue(); break;
+          case 'venueSolar': C.venueSolar = !!val; pickVenue(); break;
+          case 'weatherEnabled': C.weather.enabled = !!val; refrescarTodo(); break;
+          case 'weatherPlace': C.weather.place = val; actualizarClima(); break;
+          case 'weatherLat': { const n=parseFloat(val); if(!isNaN(n)){C.weather.latitude=n; actualizarClima();} break; }
+          case 'weatherLng': { const n=parseFloat(val); if(!isNaN(n)){C.weather.longitude=n; actualizarClima();} break; }
+          case 'weatherUnit': C.weather.unit = (val===1?'fahrenheit':'celsius'); actualizarClima(); break;
+          case 'calendarEnabled': C.calendar = C.calendar||{}; C.calendar.enabled = !!val; renderCalendario(); break;
+          case 'agendaEnabled': C.agenda = C.agenda||{}; C.agenda.enabled = !!val; renderAgenda(); break;
+          case 'remindersEnabled':
+            C.reminders = C.reminders||{}; C.reminders.enabled = !!val;
+            if(val){ rotarRecordatorio(); } else { document.getElementById('reminder').style.display='none'; }
+            break;
+          case 'countdownEnabled': C.countdown = C.countdown||{}; C.countdown.enabled = !!val; actualizarCountdown(); break;
+          case 'nowPlayingEnabled':
+            C.nowPlaying = C.nowPlaying||{}; C.nowPlaying.enabled = !!val;
+            if(val){ iniciarNowPlayingDeco(); } else { document.getElementById('nowplaying').style.display='none'; }
+            break;
+          case 'showArtwork': C.nowPlaying = C.nowPlaying||{}; C.nowPlaying.showArtwork = !!val; break;
+        }
+      }catch(e){ /* ignorar cambios mal formados */ }
+    };
 
     moverReloj(); setInterval(moverReloj,250);
     actualizarFecha(); setInterval(actualizarFecha,1000*30);
@@ -537,6 +640,15 @@
     if(CFG.reminders&&CFG.reminders.enabled){rotarRecordatorio();setInterval(rotarRecordatorio,(CFG.reminders.rotationSeconds||9)*1000);}
     if(CFG.weather&&CFG.weather.enabled){actualizarClima();setInterval(actualizarClima,(CFG.weather.updateMinutes||10)*60000);}
     if(CFG.nowPlaying&&CFG.nowPlaying.enabled){iniciarNowPlayingDeco();}
+
+    // ---------- Escalar el escenario a cualquier resolucion ----------
+    function ajustarStage(){
+      const s=Math.min(window.innerWidth/2560, window.innerHeight/1440);
+      const st=document.getElementById('stage');
+      if(st) st.style.transform=`translate(-50%,-50%) scale(${s})`;
+    }
+    ajustarStage();
+    window.addEventListener('resize', ajustarStage);
 
     window.addEventListener('load',()=>{const v=document.getElementById('bg-video');if(v)v.play().catch(()=>{});});
   </script>

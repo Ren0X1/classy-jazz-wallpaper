@@ -1,0 +1,53 @@
+{
+  "generalHeader": { "type": "label", "value": "— General —" },
+  "language": {
+    "type": "dropdown",
+    "text": "Idioma / Language",
+    "items": [ "Español", "English" ],
+    "value": 0
+  },
+  "timezone": {
+    "type": "textbox",
+    "text": "Zona horaria (IANA)",
+    "value": "Europe/Madrid"
+  },
+
+  "venueHeader": { "type": "label", "value": "— Rótulo —" },
+  "venueAuto": {
+    "type": "checkbox",
+    "text": "Cambiar con el momento del día",
+    "value": true
+  },
+  "venueSolar": {
+    "type": "checkbox",
+    "text": "Usar amanecer/atardecer reales",
+    "value": true
+  },
+  "venueText": {
+    "type": "textbox",
+    "text": "Texto fijo (si no está en automático)",
+    "value": "MIDNIGHT"
+  },
+
+  "weatherHeader": { "type": "label", "value": "— Clima —" },
+  "weatherEnabled": { "type": "checkbox", "text": "Mostrar clima", "value": true },
+  "weatherPlace": { "type": "textbox", "text": "Lugar (texto en pantalla)", "value": "Olvera" },
+  "weatherLat": { "type": "textbox", "text": "Latitud", "value": "36.9348951" },
+  "weatherLng": { "type": "textbox", "text": "Longitud", "value": "-5.2601194" },
+  "weatherUnit": {
+    "type": "dropdown",
+    "text": "Unidad",
+    "items": [ "Celsius (°C)", "Fahrenheit (°F)" ],
+    "value": 0
+  },
+
+  "panelHeader": { "type": "label", "value": "— Paneles —" },
+  "calendarEnabled": { "type": "checkbox", "text": "Calendario mensual", "value": true },
+  "agendaEnabled": { "type": "checkbox", "text": "Agenda / próximos eventos", "value": true },
+  "remindersEnabled": { "type": "checkbox", "text": "Recordatorios", "value": true },
+  "countdownEnabled": { "type": "checkbox", "text": "Cuenta atrás", "value": true },
+
+  "musicHeader": { "type": "label", "value": "— Sonando / Now Playing —" },
+  "nowPlayingEnabled": { "type": "checkbox", "text": "Mostrar canción actual", "value": true },
+  "showArtwork": { "type": "checkbox", "text": "Mostrar carátula real", "value": true }
+}
