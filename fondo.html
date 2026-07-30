@@ -451,10 +451,10 @@
       document.getElementById('cal-title').textContent=`${L.months[month]} ${year}`;
       const grid=document.getElementById('cal-grid'); grid.innerHTML='';
       const ws=L.weekStart; // 0 domingo, 1 lunes
-      // cabeceras
+      // cabeceras (el array dow ya empieza por el primer dia de la semana)
       for(let i=0;i<7;i++){
         const d=document.createElement('div'); d.className='h';
-        d.textContent=L.dow[(ws+i)%7]; grid.appendChild(d);
+        d.textContent=L.dow[i]; grid.appendChild(d);
       }
       const first=new Date(year,month,1).getDay();       // 0..6 (domingo..sabado)
       let lead=(first-ws+7)%7;                            // huecos iniciales
