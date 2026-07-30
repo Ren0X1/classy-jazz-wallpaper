@@ -111,6 +111,8 @@
     color:var(--cream);text-shadow:0 2px 16px rgba(0,0,0,.65);}
   #weather .desc{margin-top:6px;font-family:'Playfair',serif;font-style:italic;
     font-size:26px;letter-spacing:2px;color:var(--ink-dim);}
+  #weather .sun{margin-top:8px;font-family:'Playfair',serif;font-size:19px;
+    letter-spacing:2px;color:var(--ink-dim);opacity:.85;}
 
   /* ---------- Cuenta atras (inf. derecha) ---------- */
   #countdown{position:fixed;right:74px;bottom:64px;z-index:4;text-align:right;pointer-events:none;}
@@ -226,6 +228,7 @@
     <div class="place" id="weather-place">—</div>
     <div class="temp" id="weather-temp">—</div>
     <div class="desc" id="weather-desc"></div>
+    <div class="sun" id="weather-sun" style="display:none"></div>
   </div>
 
   <div id="countdown">
@@ -281,8 +284,9 @@
         dateFmt:(dow,d,mon)=>`${dow} ${d} DE ${mon}`,
         session:'SESIÓN', remember:'RECUERDA', countdown:'CUENTA ATRÁS',
         days_word:'días', finished:'Ya está aquí',
-        periods:[{from:0,label:'MEDIANOCHE'},{from:6,label:'AMANECER'},{from:12,label:'MEDIODÍA'},{from:17,label:'TARDE'},{from:20,label:'ATARDECER'},{from:22,label:'NOCHE'}],
+        periods:[{from:0,label:'MEDIANOCHE'},{from:7,label:'AMANECER'},{from:9,label:'MAÑANA'},{from:14,label:'MEDIODÍA'},{from:16,label:'TARDE'},{from:20,label:'ATARDECER'},{from:22,label:'NOCHE'}],
         nowplaying:'SONANDO', agenda:'AGENDA', weekStart:1,
+        sunrise:'Amanece', sunset:'Anochece',
         dow:['L','M','X','J','V','S','D'],
         monShort:['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'],
         agendaEmpty:'Nada por ahora',
@@ -297,8 +301,9 @@
         dateFmt:(dow,d,mon)=>`${dow} ${mon} ${d}`,
         session:'SESSION', remember:'REMINDER', countdown:'COUNTDOWN',
         days_word:'days', finished:'It is here',
-        periods:[{from:0,label:'MIDNIGHT'},{from:6,label:'DAWN'},{from:12,label:'NOON'},{from:17,label:'AFTERNOON'},{from:20,label:'DUSK'},{from:22,label:'NIGHT'}],
+        periods:[{from:0,label:'MIDNIGHT'},{from:7,label:'DAWN'},{from:9,label:'MORNING'},{from:14,label:'NOON'},{from:16,label:'AFTERNOON'},{from:20,label:'DUSK'},{from:22,label:'NIGHT'}],
         nowplaying:'NOW PLAYING', agenda:'AGENDA', weekStart:0,
+        sunrise:'Sunrise', sunset:'Sunset',
         dow:['S','M','T','W','T','F','S'],
         monShort:['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'],
         agendaEmpty:'Nothing yet',
@@ -398,10 +403,12 @@
           document.getElementById('weather-desc').textContent=L.weather[d.current.weather_code]||'';
         }
         if(d.daily && d.daily.sunrise && d.daily.sunset){
-          // "AAAA-MM-DDTHH:MM" sin zona -> se interpreta como hora local del navegador,
-          // igual que nowTZ(), asi que la comparacion relativa es correcta.
-          SUN={ sr:new Date(d.daily.sunrise[0]), ss:new Date(d.daily.sunset[0]) };
-          pickVenue();   // recalcular el rotulo con el sol real
+          // "AAAA-MM-DDTHH:MM" en la zona pedida -> tomamos HH:MM directamente
+          const sr=(d.daily.sunrise[0]||'').slice(11,16);
+          const ss=(d.daily.sunset[0]||'').slice(11,16);
+          const el=document.getElementById('weather-sun');
+          if(sr && ss){ el.textContent=`${L.sunrise} ${sr} · ${L.sunset} ${ss}`; el.style.display=''; }
+          else { el.style.display='none'; }
         }
       }).catch(()=>{});
     }
@@ -529,24 +536,6 @@
     }
 
     // ---------- Rotulo dinamico segun el momento del dia ----------
-    // Fase del dia segun el sol real (devuelve indice 0-5 que casa con
-    // el orden de los tramos: MEDIANOCHE, AMANECER, MEDIODIA, TARDE, ATARDECER, NOCHE)
-    function faseSolar(now, sr, ss){
-      const t=now.getTime();
-      const dayLen=ss.getTime()-sr.getTime();
-      const dawn = sr.getTime()-40*60000;      // 40 min antes del amanecer
-      const midday = sr.getTime()+dayLen*0.32;
-      const afternoon = sr.getTime()+dayLen*0.60;
-      const dusk = ss.getTime()-40*60000;       // 40 min antes de la puesta
-      const night = ss.getTime()+60*60000;      // 60 min despues de la puesta
-      if(t<dawn) return 0;        // MEDIANOCHE / madrugada
-      if(t<midday) return 1;      // AMANECER
-      if(t<afternoon) return 2;   // MEDIODIA
-      if(t<dusk) return 3;        // TARDE
-      if(t<night) return 4;       // ATARDECER
-      return 5;                    // NOCHE
-    }
-
     function pickVenue(){
       const box=document.getElementById('venue');
       const raw=(CFG.venueName===undefined)?'auto':CFG.venueName;
@@ -554,23 +543,15 @@
       box.style.display='';
       if(raw!=='auto'){ document.getElementById('venue-name').textContent=raw; return; }
 
-      // tramos (personalizados o por defecto)
+      // tramos por hora (personalizados o por defecto)
       let periods;
       if(CFG.venuePeriods && CFG.venuePeriods.length){
         periods=CFG.venuePeriods.map(p=>({from:p.from,label:(p[CFG.language]||p.es||p.en||'')}));
       } else { periods=L.periods; }
       periods=periods.slice().sort((a,b)=>a.from-b.from);
 
-      // modo SOLAR real: si esta activado y tenemos salida/puesta de sol
-      if(CFG.venueSolar!==false && SUN && SUN.sr && SUN.ss && periods.length>=6){
-        const idx=faseSolar(nowTZ(), SUN.sr, SUN.ss);
-        document.getElementById('venue-name').textContent=periods[idx].label;
-        return;
-      }
-
-      // modo por horas fijas (fallback)
       const h=nowTZ().getHours();
-      let chosen=periods[periods.length-1];
+      let chosen=periods[periods.length-1];   // el ultimo envuelve la madrugada
       for(const p of periods){ if(h>=p.from) chosen=p; }
       document.getElementById('venue-name').textContent=chosen.label;
     }
@@ -609,7 +590,7 @@
             window._venueText = val;
             if(C.venueName!=='auto') C.venueName = val;   // si no esta en auto, aplica el texto
             pickVenue(); break;
-          case 'venueSolar': C.venueSolar = !!val; pickVenue(); break;
+          case 'venueSolar': break;   /* (obsoleto) */
           case 'weatherEnabled': C.weather.enabled = !!val; refrescarTodo(); break;
           case 'weatherPlace': C.weather.place = val; actualizarClima(); break;
           case 'weatherLat': { const n=parseFloat(val); if(!isNaN(n)){C.weather.latitude=n; actualizarClima();} break; }

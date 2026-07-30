@@ -18,11 +18,6 @@
     "text": "Cambiar con el momento del día",
     "value": true
   },
-  "venueSolar": {
-    "type": "checkbox",
-    "text": "Usar amanecer/atardecer reales",
-    "value": true
-  },
   "venueText": {
     "type": "textbox",
     "text": "Texto fijo (si no está en automático)",

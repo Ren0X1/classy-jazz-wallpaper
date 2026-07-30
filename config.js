@@ -25,10 +25,6 @@ window.WALLPAPER_CONFIG = {
   //   [ { from: 0, es: "MEDIANOCHE", en: "MIDNIGHT" }, { from: 6, es: "AMANECER", en: "DAWN" }, ... ]
   venuePeriods: null,
 
-  // Con venueName "auto": si esta activo, el rotulo usa la salida y puesta
-  // de sol REALES de tu ubicacion (via el clima) en vez de horas fijas.
-  venueSolar: true,
-
   // -------------------------------------------------------------
   // CLIMA  ·  API gratuita Open-Meteo (sin API key)
   // -------------------------------------------------------------

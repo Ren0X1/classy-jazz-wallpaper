@@ -9,8 +9,8 @@ Designed for **2560×1440**, but it **scales automatically** to any resolution (
 ## Features
 
 - **Analog clock** with Roman numerals and a ticking second hand.
-- **Dynamic label** that changes with the time of day (Dawn, Noon, Afternoon, Dusk, Night…). It can follow the **real sunrise/sunset** of your location.
-- **Live weather** (place + temperature + sky conditions) via [Open-Meteo](https://open-meteo.com/), no API key.
+- **Dynamic label** that changes with the time of day (Dawn, Morning, Noon, Afternoon, Dusk, Night…), based on hour ranges you can customize.
+- **Live weather** (place + temperature + sky conditions) plus today's **sunrise and sunset times** for your location, via [Open-Meteo](https://open-meteo.com/), no API key.
 - **Monthly calendar** with today highlighted and weekends marked.
 - **Agenda / upcoming events**: sorted by date, hides past ones, shows "in X days".
 - **Rotating reminders** and a configurable **countdown**.
@@ -47,16 +47,15 @@ Edit `config.js` with any text editor:
 - `language`: `"es"` or `"en"`.
 - `timezone`: IANA time zone (`"Europe/Madrid"`, `"America/New_York"`…).
 - `venueName`: `"auto"` (changes with the day), a fixed text, or `""` to hide.
-- `venueSolar`: `true` to drive the label from **real sunrise/sunset**; `false` to use fixed hours.
-- `venuePeriods`: optional custom hour ranges for the fixed mode.
-- `weather`: `place`, `latitude`, `longitude`, `unit` (`"celsius"`/`"fahrenheit"`).
+- `venuePeriods`: optional custom hour ranges for the label.
+- `weather`: `place`, `latitude`, `longitude`, `unit` (`"celsius"`/`"fahrenheit"`). The sunrise/sunset times shown on screen use these same coordinates.
 - `countdown`, `reminders`.
 - `nowPlaying`: `showArtwork` (show real album art or keep the vinyl) plus a decorative playlist for when nothing is playing.
 - `calendar`, `agenda`.
 
-## How the real sunrise/sunset label works
+## Sunrise & sunset times
 
-When `venueName` is `"auto"` and `venueSolar` is on, the wallpaper reads today's **sunrise and sunset** for your coordinates from the same Open-Meteo request used for the weather. The label is then anchored to the real light of the day (dawn around sunrise, dusk around sunset, night after), so it stays in sync with the sky all year long. If there's no internet, it falls back to fixed hour ranges.
+The weather panel also shows today's **sunrise and sunset** for your coordinates, pulled from the same Open-Meteo request used for the weather. No extra setup — it uses the `latitude`/`longitude` from `config.js`.
 
 ## Credits
 
