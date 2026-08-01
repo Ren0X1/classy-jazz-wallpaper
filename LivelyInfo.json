@@ -3,12 +3,12 @@
   "Title": "MIDNIGHT",
   "Thumbnail": "thumbnail.jpg",
   "Preview": "preview.gif",
-  "Desc": "Fondo animado estilo bar de jazz con reloj analogico, clima, calendario, agenda y cancion actual del sistema.",
+  "Desc": "Animated jazz-bar wallpaper with analog clock, weather, calendar, agenda, system now-playing and audio spectrum.",
   "Author": "RNX",
   "License": "",
   "Type": 1,
-  "FileName": "fondo.html",
+  "FileName": "wallpaper.html",
   "Contact": "",
-  "Arguments": "--system-nowplaying",
+  "Arguments": "--system-nowplaying --audio",
   "IsAbsolutePath": false
 }

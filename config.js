@@ -1,7 +1,8 @@
 // =====================================================================
-//  CONFIGURACION DEL WALLPAPER  ·  "MIDNIGHT"
-//  Edita SOLO este fichero. No hace falta tocar fondo.html.
-//  Como el wallpaper no se puede clickar, todo se configura aqui.
+//  WALLPAPER CONFIG  ·  "MIDNIGHT"
+//  Edit ONLY this file. You never need to touch fondo.html.
+//  Since the wallpaper is not clickable, everything is configured here.
+//  The values below are placeholders — replace them with your own.
 // =====================================================================
 
 window.WALLPAPER_CONFIG = {
@@ -9,69 +10,73 @@ window.WALLPAPER_CONFIG = {
   // -------------------------------------------------------------
   // GENERAL
   // -------------------------------------------------------------
-  language: "es",              // idioma de textos: "es" o "en"
-  timezone: "Europe/Madrid",   // zona horaria IANA del reloj y la fecha
-                               // ej: "Europe/Madrid", "America/New_York",
-                               //     "America/Mexico_City", "Asia/Tokyo"
+  language: "en",              // UI language. Must match a file in /lang
+                               // (included: "en", "es", "ru").
+  timezone: "Europe/London",   // IANA time zone for the clock and date
+                               // e.g. "Europe/London", "America/New_York",
+                               //      "America/Mexico_City", "Asia/Tokyo"
 
-  // Rotulo grande de arriba. Opciones:
-  //   "auto"        -> cambia con el momento del dia (amanecer, tarde, noche...)
-  //   "MIDNIGHT"    -> un texto fijo cualquiera (solo mayusculas)
-  //   ""            -> lo oculta
+  // Big top label. Options:
+  //   "auto"        -> changes with the time of day (dawn, noon, night...)
+  //   "MIDNIGHT"    -> any fixed text (uppercase)
+  //   ""            -> hides it
   venueName: "auto",
 
-  // Avanzado (opcional): define tus propios tramos horarios para "auto".
-  // Deja null para usar los de por defecto. Las horas son 0-23.
-  //   [ { from: 0, es: "MEDIANOCHE", en: "MIDNIGHT" }, { from: 6, es: "AMANECER", en: "DAWN" }, ... ]
+  // Advanced (optional): define your own hour ranges for "auto".
+  // Leave null to use the ones from the language file. Hours are 0-23.
+  //   [ { from: 0, label: "MIDNIGHT" }, { from: 7, label: "DAWN" }, ... ]
   venuePeriods: null,
 
   // -------------------------------------------------------------
-  // CLIMA  ·  API gratuita Open-Meteo (sin API key)
+  // WEATHER  ·  free Open-Meteo API (no API key)
+  //  Also shows today's sunrise / sunset for these coordinates.
   // -------------------------------------------------------------
   weather: {
     enabled: true,
-    place: "Olvera",           // nombre del lugar que se muestra en pantalla
-    latitude: 36.9348951,         // coordenadas para consultar el clima
-    longitude: -5.2601194,
-    unit: "celsius",           // "celsius" o "fahrenheit"
+    place: "London",           // place name shown on screen
+    latitude: 51.5074,         // coordinates used to query the weather
+    longitude: -0.1278,
+    unit: "celsius",           // "celsius" or "fahrenheit"
     updateMinutes: 10
   },
 
   // -------------------------------------------------------------
-  // CUENTA ATRAS  (esquina inferior derecha)
+  // COUNTDOWN  (bottom-right corner)
   // -------------------------------------------------------------
   countdown: {
     enabled: true,
-    label: "GTA VI",
-    targetDate: "2026-11-19T07:00:00",   // "AAAA-MM-DDTHH:MM:SS"
-    textoFinalizado: "El momento ha llegado"
+    label: "New Year",
+    targetDate: "2027-01-01T00:00:00",   // "YYYY-MM-DDTHH:MM:SS"
+    finishedText: "Happy New Year!"      // text shown once reached
   },
 
   // -------------------------------------------------------------
-  // RECORDATORIOS  (esquina superior derecha, rotan)
+  // REMINDERS  (top-right corner, they rotate)
   // -------------------------------------------------------------
   reminders: {
     enabled: true,
     rotationSeconds: 10,
     items: [
-      "Guardia Fin de mes Viernes 31",
-      "Ir a ver la nueva peli de Nolan"
+      "Water the plants",
+      "Reply to pending emails",
+      "Back up the laptop"
     ]
   },
 
   // -------------------------------------------------------------
-  // SONANDO / NOW PLAYING  (panel derecho)
-  //  Muestra la CANCION REAL que suena en Windows (cualquier app:
-  //  Spotify, navegador, reproductores...) gracias a la API de Lively,
-  //  con su caratula real girando como vinilo.
-  //  Cuando NO hay nada sonando, muestra esta lista decorativa que rota.
-  //  (Requiere abrir el wallpaper con Lively y la carpeta completa,
-  //   incluido LivelyInfo.json, que activa "--system-nowplaying".)
+  // NOW PLAYING  (right panel)
+  //  Shows the REAL song playing on Windows (any app: Spotify, browser,
+  //  media players...) via Lively's API, with its real album art
+  //  spinning like a vinyl. When nothing is playing, this decorative
+  //  list rotates instead.
+  //  (Requires opening the wallpaper in Lively with the full folder,
+  //   including LivelyInfo.json, which enables "--system-nowplaying".)
   // -------------------------------------------------------------
   nowPlaying: {
     enabled: true,
-    showArtwork: true,         // true  -> muestra la caratula real de la cancion
-                               // false -> deja siempre el vinilo (sin caratula)
+    showArtwork: true,         // true  -> show the real album art
+                               // false -> always keep the vinyl (no art)
+    spectrum: true,            // subtle audio spectrum above (reacts to system sound)
     rotationSeconds: 20,
     tracks: [
       { title: "So What", artist: "Miles Davis" },
@@ -82,25 +87,26 @@ window.WALLPAPER_CONFIG = {
   },
 
   // -------------------------------------------------------------
-  // CALENDARIO MENSUAL  (panel derecho)
-  //  Marca el dia de hoy y resalta los fines de semana.
-  //  Usa el idioma y la zona horaria de arriba.
+  // MONTHLY CALENDAR  (right panel)
+  //  Marks today and highlights weekends.
+  //  Uses the language and time zone set above.
   // -------------------------------------------------------------
   calendar: {
     enabled: true
   },
 
   // -------------------------------------------------------------
-  // AGENDA / PROXIMOS EVENTOS  (panel derecho)
-  //  Ordena por fecha, oculta los pasados y muestra "en X dias".
-  //  La fecha es opcional; si la pones, formato "AAAA-MM-DD".
+  // AGENDA / UPCOMING EVENTS  (right panel)
+  //  Sorts by date, hides past ones and shows "in X days".
+  //  Date is optional; if set, use "YYYY-MM-DD".
   // -------------------------------------------------------------
   agenda: {
     enabled: true,
-    max: 3,                    // cuantos eventos mostrar como maximo
+    max: 3,                    // max number of events to show
     items: [
-      { date: "2026-07-31", text: "Guardia Fin de mes" },
-      { date: "2026-07-31", text: "Ir a ver La Odisea" }
+      { date: "2027-01-01", text: "Dentist appointment" },
+      { date: "2027-01-10", text: "Dinner with friends" },
+      { date: "2027-01-20", text: "Weekend getaway" }
     ]
   }
 

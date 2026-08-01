@@ -2,47 +2,48 @@
   "generalHeader": { "type": "label", "value": "— General —" },
   "language": {
     "type": "dropdown",
-    "text": "Idioma / Language",
-    "items": [ "Español", "English" ],
+    "text": "Language",
+    "items": [ "English", "Español", "Русский", "Deutsch", "Français", "Italiano", "中文" ],
     "value": 0
   },
   "timezone": {
     "type": "textbox",
-    "text": "Zona horaria (IANA)",
-    "value": "Europe/Madrid"
+    "text": "Time zone (IANA)",
+    "value": "Europe/London"
   },
 
-  "venueHeader": { "type": "label", "value": "— Rótulo —" },
+  "venueHeader": { "type": "label", "value": "— Top label —" },
   "venueAuto": {
     "type": "checkbox",
-    "text": "Cambiar con el momento del día",
+    "text": "Change with time of day",
     "value": true
   },
   "venueText": {
     "type": "textbox",
-    "text": "Texto fijo (si no está en automático)",
+    "text": "Fixed text (when not automatic)",
     "value": "MIDNIGHT"
   },
 
-  "weatherHeader": { "type": "label", "value": "— Clima —" },
-  "weatherEnabled": { "type": "checkbox", "text": "Mostrar clima", "value": true },
-  "weatherPlace": { "type": "textbox", "text": "Lugar (texto en pantalla)", "value": "Olvera" },
-  "weatherLat": { "type": "textbox", "text": "Latitud", "value": "36.9348951" },
-  "weatherLng": { "type": "textbox", "text": "Longitud", "value": "-5.2601194" },
+  "weatherHeader": { "type": "label", "value": "— Weather —" },
+  "weatherEnabled": { "type": "checkbox", "text": "Show weather", "value": true },
+  "weatherPlace": { "type": "textbox", "text": "Place (shown on screen)", "value": "London" },
+  "weatherLat": { "type": "textbox", "text": "Latitude", "value": "51.5074" },
+  "weatherLng": { "type": "textbox", "text": "Longitude", "value": "-0.1278" },
   "weatherUnit": {
     "type": "dropdown",
-    "text": "Unidad",
+    "text": "Unit",
     "items": [ "Celsius (°C)", "Fahrenheit (°F)" ],
     "value": 0
   },
 
-  "panelHeader": { "type": "label", "value": "— Paneles —" },
-  "calendarEnabled": { "type": "checkbox", "text": "Calendario mensual", "value": true },
-  "agendaEnabled": { "type": "checkbox", "text": "Agenda / próximos eventos", "value": true },
-  "remindersEnabled": { "type": "checkbox", "text": "Recordatorios", "value": true },
-  "countdownEnabled": { "type": "checkbox", "text": "Cuenta atrás", "value": true },
+  "panelHeader": { "type": "label", "value": "— Panels —" },
+  "calendarEnabled": { "type": "checkbox", "text": "Monthly calendar", "value": true },
+  "agendaEnabled": { "type": "checkbox", "text": "Agenda / upcoming events", "value": true },
+  "remindersEnabled": { "type": "checkbox", "text": "Reminders", "value": true },
+  "countdownEnabled": { "type": "checkbox", "text": "Countdown", "value": true },
 
-  "musicHeader": { "type": "label", "value": "— Sonando / Now Playing —" },
-  "nowPlayingEnabled": { "type": "checkbox", "text": "Mostrar canción actual", "value": true },
-  "showArtwork": { "type": "checkbox", "text": "Mostrar carátula real", "value": true }
+  "musicHeader": { "type": "label", "value": "— Now Playing —" },
+  "nowPlayingEnabled": { "type": "checkbox", "text": "Show current song", "value": true },
+  "showArtwork": { "type": "checkbox", "text": "Show real album art", "value": true },
+  "spectrumEnabled": { "type": "checkbox", "text": "Audio spectrum", "value": true }
 }
