@@ -1,7 +1,9 @@
 // =====================================================================
 //  WALLPAPER CONFIG  ·  "MIDNIGHT"
-//  Edit ONLY this file. You never need to touch fondo.html.
-//  Since the wallpaper is not clickable, everything is configured here.
+//  This file is the fallback for people who use the wallpaper WITHOUT
+//  Lively. If you use Lively, you can configure everything from its
+//  built-in settings panel (right-click the wallpaper -> Customise);
+//  those values are saved by Lively and override this file on load.
 //  The values below are placeholders — replace them with your own.
 // =====================================================================
 

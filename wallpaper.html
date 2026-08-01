@@ -286,6 +286,13 @@
   <script>
     const CFG = window.WALLPAPER_CONFIG || {};
     window._venueText = (CFG.venueName && CFG.venueName!=='auto') ? CFG.venueName : 'MIDNIGHT';
+    // Slots editables desde el panel de Lively (relleno inicial desde config.js)
+    window._rem = (((CFG.reminders&&CFG.reminders.items)||[]).slice(0,4));
+    while(window._rem.length<4) window._rem.push('');
+    window._ag = ((((CFG.agenda&&CFG.agenda.items)||[]).slice(0,3)).map(x=>({date:x.date||'',text:x.text||''})));
+    while(window._ag.length<3) window._ag.push({date:'',text:''});
+    window._tracks = (((CFG.nowPlaying&&CFG.nowPlaying.tracks)||[]).slice(0,4).map(x=>({title:x.title||'',artist:x.artist||''})));
+    while(window._tracks.length<4) window._tracks.push({title:'',artist:''});
     const pad = n => n.toString().padStart(2,'0');
 
     // ---------- Idiomas ----------
@@ -612,6 +619,41 @@
 
     // ---------- Panel de ajustes nativo de Lively ----------
     // Lively llama a esto cuando cambias una opcion en su panel "personalizar".
+    // Helpers para reconstruir listas desde los slots del panel
+    function rebuildReminders(){
+      const C=window.WALLPAPER_CONFIG; C.reminders=C.reminders||{enabled:true};
+      C.reminders.items = window._rem.filter(x=>x && (''+x).trim());
+      rIndex=0; rotarRecordatorio();
+    }
+    function rebuildAgenda(){
+      const C=window.WALLPAPER_CONFIG; C.agenda=C.agenda||{enabled:true};
+      C.agenda.items = window._ag.filter(x=>x.text && (''+x.text).trim())
+        .map(x=>({date:(x.date&&(''+x.date).trim())?(''+x.date).trim():undefined, text:x.text}));
+      renderAgenda();
+    }
+    function rebuildTracks(){
+      const C=window.WALLPAPER_CONFIG; C.nowPlaying=C.nowPlaying||{};
+      C.nowPlaying.tracks = window._tracks.filter(x=>x.title && (''+x.title).trim());
+      npIndex=0; if(!npRealActive) iniciarNowPlayingDeco();
+    }
+
+    // Temporizadores reiniciables (para los sliders de intervalo del panel)
+    let _remTimer=null, _weaTimer=null;
+    function restartReminders(){
+      if(_remTimer) clearInterval(_remTimer);
+      if(CFG.reminders && CFG.reminders.enabled){
+        rIndex=0; rotarRecordatorio();
+        _remTimer=setInterval(rotarRecordatorio,(CFG.reminders.rotationSeconds||9)*1000);
+      } else { document.getElementById('reminder').style.display='none'; }
+    }
+    function restartWeather(){
+      if(_weaTimer) clearInterval(_weaTimer);
+      if(CFG.weather && CFG.weather.enabled){
+        actualizarClima();
+        _weaTimer=setInterval(actualizarClima,(CFG.weather.updateMinutes||10)*60000);
+      }
+    }
+
     window.livelyPropertyListener = function(name, val){
       const C = window.WALLPAPER_CONFIG; if(!C) return;
       try{
@@ -624,25 +666,56 @@
             if(C.venueName!=='auto') C.venueName = val;   // si no esta en auto, aplica el texto
             pickVenue(); break;
           case 'venueSolar': break;   /* (obsoleto) */
-          case 'weatherEnabled': C.weather.enabled = !!val; refrescarTodo(); break;
+
+          case 'weatherEnabled':
+            C.weather.enabled = !!val;
+            if(val){ document.getElementById('weather').style.display=''; restartWeather(); }
+            else { if(_weaTimer) clearInterval(_weaTimer); document.getElementById('weather').style.display='none'; }
+            break;
           case 'weatherPlace': C.weather.place = val; actualizarClima(); break;
           case 'weatherLat': { const n=parseFloat(val); if(!isNaN(n)){C.weather.latitude=n; actualizarClima();} break; }
           case 'weatherLng': { const n=parseFloat(val); if(!isNaN(n)){C.weather.longitude=n; actualizarClima();} break; }
           case 'weatherUnit': C.weather.unit = (val===1?'fahrenheit':'celsius'); actualizarClima(); break;
+          case 'weatherUpdateMinutes': C.weather.updateMinutes = Math.max(1, Math.round(val)); restartWeather(); break;
+
+          case 'remindersEnabled': C.reminders = C.reminders||{}; C.reminders.enabled = !!val; restartReminders(); break;
+          case 'remindersRotation': C.reminders=C.reminders||{}; C.reminders.rotationSeconds=Math.max(3,Math.round(val)); restartReminders(); break;
+          case 'reminder1': window._rem[0]=val; rebuildReminders(); break;
+          case 'reminder2': window._rem[1]=val; rebuildReminders(); break;
+          case 'reminder3': window._rem[2]=val; rebuildReminders(); break;
+          case 'reminder4': window._rem[3]=val; rebuildReminders(); break;
+
+          case 'countdownEnabled': C.countdown = C.countdown||{}; C.countdown.enabled = !!val; actualizarCountdown(); break;
+          case 'countdownLabel': C.countdown=C.countdown||{}; C.countdown.label=val; actualizarCountdown(); break;
+          case 'countdownDate': C.countdown=C.countdown||{}; C.countdown.targetDate=val; actualizarCountdown(); break;
+          case 'countdownFinished': C.countdown=C.countdown||{}; C.countdown.finishedText=val; actualizarCountdown(); break;
+
           case 'calendarEnabled': C.calendar = C.calendar||{}; C.calendar.enabled = !!val; renderCalendario(); break;
           case 'agendaEnabled': C.agenda = C.agenda||{}; C.agenda.enabled = !!val; renderAgenda(); break;
-          case 'remindersEnabled':
-            C.reminders = C.reminders||{}; C.reminders.enabled = !!val;
-            if(val){ rotarRecordatorio(); } else { document.getElementById('reminder').style.display='none'; }
-            break;
-          case 'countdownEnabled': C.countdown = C.countdown||{}; C.countdown.enabled = !!val; actualizarCountdown(); break;
+          case 'agendaMax': C.agenda=C.agenda||{}; C.agenda.max=Math.max(1,Math.round(val)); renderAgenda(); break;
+          case 'agenda1Date': window._ag[0].date=val; rebuildAgenda(); break;
+          case 'agenda1Text': window._ag[0].text=val; rebuildAgenda(); break;
+          case 'agenda2Date': window._ag[1].date=val; rebuildAgenda(); break;
+          case 'agenda2Text': window._ag[1].text=val; rebuildAgenda(); break;
+          case 'agenda3Date': window._ag[2].date=val; rebuildAgenda(); break;
+          case 'agenda3Text': window._ag[2].text=val; rebuildAgenda(); break;
+
           case 'nowPlayingEnabled':
             C.nowPlaying = C.nowPlaying||{}; C.nowPlaying.enabled = !!val;
             if(val){ iniciarNowPlayingDeco(); } else { document.getElementById('nowplaying').style.display='none'; }
             aplicarSpectrum();
             break;
-          case 'spectrumEnabled': C.nowPlaying = C.nowPlaying||{}; C.nowPlaying.spectrum = !!val; aplicarSpectrum(); break;
           case 'showArtwork': C.nowPlaying = C.nowPlaying||{}; C.nowPlaying.showArtwork = !!val; break;
+          case 'spectrumEnabled': C.nowPlaying = C.nowPlaying||{}; C.nowPlaying.spectrum = !!val; aplicarSpectrum(); break;
+          case 'nowPlayingRotation': C.nowPlaying=C.nowPlaying||{}; C.nowPlaying.rotationSeconds=Math.max(5,Math.round(val)); if(!npRealActive) iniciarNowPlayingDeco(); break;
+          case 'track1Title': window._tracks[0].title=val; rebuildTracks(); break;
+          case 'track1Artist': window._tracks[0].artist=val; rebuildTracks(); break;
+          case 'track2Title': window._tracks[1].title=val; rebuildTracks(); break;
+          case 'track2Artist': window._tracks[1].artist=val; rebuildTracks(); break;
+          case 'track3Title': window._tracks[2].title=val; rebuildTracks(); break;
+          case 'track3Artist': window._tracks[2].artist=val; rebuildTracks(); break;
+          case 'track4Title': window._tracks[3].title=val; rebuildTracks(); break;
+          case 'track4Artist': window._tracks[3].artist=val; rebuildTracks(); break;
         }
       }catch(e){ /* ignorar cambios mal formados */ }
     };
@@ -653,8 +726,8 @@
     actualizarUptime(); setInterval(actualizarUptime,1000*30);
     renderCalendario(); setInterval(renderCalendario,1000*60*30);
     renderAgenda(); setInterval(renderAgenda,1000*60*30);
-    if(CFG.reminders&&CFG.reminders.enabled){rotarRecordatorio();setInterval(rotarRecordatorio,(CFG.reminders.rotationSeconds||9)*1000);}
-    if(CFG.weather&&CFG.weather.enabled){actualizarClima();setInterval(actualizarClima,(CFG.weather.updateMinutes||10)*60000);}
+    if(CFG.reminders&&CFG.reminders.enabled){restartReminders();}
+    if(CFG.weather&&CFG.weather.enabled){restartWeather();}
     if(CFG.nowPlaying&&CFG.nowPlaying.enabled){iniciarNowPlayingDeco();}
 
     // ---------- Escalar el escenario a cualquier resolucion ----------

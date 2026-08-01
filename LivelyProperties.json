@@ -6,44 +6,56 @@
     "items": [ "English", "Español", "Русский", "Deutsch", "Français", "Italiano", "中文" ],
     "value": 0
   },
-  "timezone": {
-    "type": "textbox",
-    "text": "Time zone (IANA)",
-    "value": "Europe/London"
-  },
+  "timezone": { "type": "textbox", "text": "Time zone (IANA)", "value": "Europe/London" },
 
   "venueHeader": { "type": "label", "value": "— Top label —" },
-  "venueAuto": {
-    "type": "checkbox",
-    "text": "Change with time of day",
-    "value": true
-  },
-  "venueText": {
-    "type": "textbox",
-    "text": "Fixed text (when not automatic)",
-    "value": "MIDNIGHT"
-  },
+  "venueAuto": { "type": "checkbox", "text": "Change with time of day", "value": true },
+  "venueText": { "type": "textbox", "text": "Fixed text (when not automatic)", "value": "MIDNIGHT" },
 
   "weatherHeader": { "type": "label", "value": "— Weather —" },
   "weatherEnabled": { "type": "checkbox", "text": "Show weather", "value": true },
   "weatherPlace": { "type": "textbox", "text": "Place (shown on screen)", "value": "London" },
   "weatherLat": { "type": "textbox", "text": "Latitude", "value": "51.5074" },
   "weatherLng": { "type": "textbox", "text": "Longitude", "value": "-0.1278" },
-  "weatherUnit": {
-    "type": "dropdown",
-    "text": "Unit",
-    "items": [ "Celsius (°C)", "Fahrenheit (°F)" ],
-    "value": 0
-  },
+  "weatherUnit": { "type": "dropdown", "text": "Unit", "items": [ "Celsius (°C)", "Fahrenheit (°F)" ], "value": 0 },
+  "weatherUpdateMinutes": { "type": "slider", "text": "Update every (minutes)", "min": 1, "max": 60, "step": 1, "value": 10 },
 
-  "panelHeader": { "type": "label", "value": "— Panels —" },
+  "remindersHeader": { "type": "label", "value": "— Reminders (leave blank to skip) —" },
+  "remindersEnabled": { "type": "checkbox", "text": "Show reminders", "value": true },
+  "remindersRotation": { "type": "slider", "text": "Rotate every (seconds)", "min": 3, "max": 30, "step": 1, "value": 10 },
+  "reminder1": { "type": "textbox", "text": "Reminder 1", "value": "Water the plants" },
+  "reminder2": { "type": "textbox", "text": "Reminder 2", "value": "Reply to pending emails" },
+  "reminder3": { "type": "textbox", "text": "Reminder 3", "value": "Back up the laptop" },
+  "reminder4": { "type": "textbox", "text": "Reminder 4", "value": "" },
+
+  "countdownHeader": { "type": "label", "value": "— Countdown —" },
+  "countdownEnabled": { "type": "checkbox", "text": "Show countdown", "value": true },
+  "countdownLabel": { "type": "textbox", "text": "Label", "value": "New Year" },
+  "countdownDate": { "type": "textbox", "text": "Target date (YYYY-MM-DDTHH:MM:SS)", "value": "2027-01-01T00:00:00" },
+  "countdownFinished": { "type": "textbox", "text": "Text when reached", "value": "Happy New Year!" },
+
+  "agendaHeader": { "type": "label", "value": "— Calendar & Agenda —" },
   "calendarEnabled": { "type": "checkbox", "text": "Monthly calendar", "value": true },
   "agendaEnabled": { "type": "checkbox", "text": "Agenda / upcoming events", "value": true },
-  "remindersEnabled": { "type": "checkbox", "text": "Reminders", "value": true },
-  "countdownEnabled": { "type": "checkbox", "text": "Countdown", "value": true },
+  "agendaMax": { "type": "slider", "text": "Max events shown", "min": 1, "max": 5, "step": 1, "value": 3 },
+  "agenda1Date": { "type": "textbox", "text": "Event 1 · date (YYYY-MM-DD)", "value": "2027-01-01" },
+  "agenda1Text": { "type": "textbox", "text": "Event 1 · text", "value": "Dentist appointment" },
+  "agenda2Date": { "type": "textbox", "text": "Event 2 · date", "value": "2027-01-10" },
+  "agenda2Text": { "type": "textbox", "text": "Event 2 · text", "value": "Dinner with friends" },
+  "agenda3Date": { "type": "textbox", "text": "Event 3 · date", "value": "2027-01-20" },
+  "agenda3Text": { "type": "textbox", "text": "Event 3 · text", "value": "Weekend getaway" },
 
   "musicHeader": { "type": "label", "value": "— Now Playing —" },
   "nowPlayingEnabled": { "type": "checkbox", "text": "Show current song", "value": true },
   "showArtwork": { "type": "checkbox", "text": "Show real album art", "value": true },
-  "spectrumEnabled": { "type": "checkbox", "text": "Audio spectrum", "value": true }
+  "spectrumEnabled": { "type": "checkbox", "text": "Audio spectrum", "value": true },
+  "nowPlayingRotation": { "type": "slider", "text": "Idle playlist rotate (seconds)", "min": 5, "max": 60, "step": 1, "value": 20 },
+  "track1Title": { "type": "textbox", "text": "Idle track 1 · title", "value": "So What" },
+  "track1Artist": { "type": "textbox", "text": "Idle track 1 · artist", "value": "Miles Davis" },
+  "track2Title": { "type": "textbox", "text": "Idle track 2 · title", "value": "Take Five" },
+  "track2Artist": { "type": "textbox", "text": "Idle track 2 · artist", "value": "Dave Brubeck" },
+  "track3Title": { "type": "textbox", "text": "Idle track 3 · title", "value": "My Favorite Things" },
+  "track3Artist": { "type": "textbox", "text": "Idle track 3 · artist", "value": "John Coltrane" },
+  "track4Title": { "type": "textbox", "text": "Idle track 4 · title", "value": "Feeling Good" },
+  "track4Artist": { "type": "textbox", "text": "Idle track 4 · artist", "value": "Nina Simone" }
 }
