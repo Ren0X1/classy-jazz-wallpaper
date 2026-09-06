@@ -1,5 +1,7 @@
 # 🎷 MIDNIGHT · Classy Jazz Wallpaper
 
+![HTML5](https://img.shields.io/badge/HTML5-wallpaper-E34F26?style=flat-square&logo=html5&logoColor=white) ![CSS3](https://img.shields.io/badge/CSS3-animations-1572B6?style=flat-square&logo=css3&logoColor=white) ![JavaScript](https://img.shields.io/badge/JavaScript-vanilla-F7DF1E?style=flat-square&logo=javascript&logoColor=black) ![Lively Wallpaper](https://img.shields.io/badge/Lively%20Wallpaper-2.0.6%2B-1F1F1F?style=flat-square) ![Open-Meteo](https://img.shields.io/badge/Open--Meteo-no%20API%20key-0A9396?style=flat-square) ![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D4?style=flat-square&logo=windows&logoColor=white) ![i18n](https://img.shields.io/badge/i18n-7%20languages-6A4C93?style=flat-square)
+
 An animated wallpaper for **[Lively Wallpaper](https://github.com/rocksdanister/lively)** with a jazz-bar mood: an analog clock with Roman numerals, time & date, live weather, a monthly calendar, an agenda, and the song currently playing on your PC. 🌙
 
 Designed for **2560×1440**, but it **scales automatically** to any resolution (1080p, 1440p, 4K, ultrawide). 🖥️
